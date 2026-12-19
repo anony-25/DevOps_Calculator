@@ -1,0 +1,50 @@
+name: Java CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile application
+        run: |
+          mkdir -p build/classes
+          javac -d build/classes Calculator.java
+
+      - name: Download JUnit 5 console launcher
+        run: |
+          mkdir -p build/lib
+          curl --fail --location --retry 3 \
+            --output build/lib/junit-platform-console-standalone.jar \
+            https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
+
+      - name: Compile tests
+        run: |
+          mkdir -p build/test-classes
+          javac \
+            -cp build/classes:build/lib/junit-platform-console-standalone.jar \
+            -d build/test-classes \
+            CalculatorTest.java
+
+      - name: Run tests
+        run: |
+          java -jar build/lib/junit-platform-console-standalone.jar \
+            --class-path build/classes:build/test-classes \
+            --scan-class-path
