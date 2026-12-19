@@ -1,0 +1,2 @@
+# This project is implemented in Java and has no Python dependencies.
+# Java dependencies are handled directly by the GitHub Actions workflow.
